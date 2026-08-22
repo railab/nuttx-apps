@@ -211,6 +211,18 @@ int nxscope_udp_init(FAR struct nxscope_intf_s *intf,
         }
     }
 
+  /* Allow rebinding the port after an ungraceful restart */
+
+  flags = 1;
+  ret = setsockopt(priv->fd, SOL_SOCKET, SO_REUSEADDR,
+                   &flags, sizeof(flags));
+  if (ret < 0)
+    {
+      _err("ERROR: failed to set SO_REUSEADDR %d\n", errno);
+      ret = -errno;
+      goto errout;
+    }
+
   memset(&addr, 0, sizeof(addr));
   addr.sin_family      = AF_INET;
   addr.sin_addr.s_addr = INADDR_ANY;
