@@ -568,7 +568,7 @@ static int foc_angle_hl_run_f32(FAR foc_angle_f32_t *h,
 
   /* Get corrected electrical angle */
 
-  hl->angle = hl->sensor_dir * g_sector_angle[hl->sector] + hl->angle_diff;
+  hl->angle = hl->sensor_dir * (g_sector_angle[hl->sector] + hl->angle_diff);
 
 #else
   /* Get electrical angle */
