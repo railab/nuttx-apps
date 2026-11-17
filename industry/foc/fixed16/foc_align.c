@@ -362,9 +362,12 @@ static void foc_align_dir_move_b16(FAR struct foc_align_b16_s *align,
 
   DEBUGASSERT(align);
 
-  /* Update angle */
+  /* Update angle: a 60 degree move takes cfg.dir_move_steps cycles */
 
-  align->dir_angle += b16mulb16(dir, ALIGN_DIR_ANGLE_STEP);
+  align->dir_angle += b16mulb16(dir, align->cfg.dir_move_steps > 0 ?
+                                     b16divi(ALIGN_DIR_ANGLE_HOLD_1,
+                                             align->cfg.dir_move_steps) :
+                                     ALIGN_DIR_ANGLE_STEP);
 
   /* Check destination */
 
@@ -415,7 +418,8 @@ static void foc_align_dir_hold_b16(FAR struct foc_align_b16_s *align,
 
   align->cntr += 1;
 
-  if (align->cntr > ALIGN_DIR_HOLD_CNTR)
+  if (align->cntr > (align->cfg.dir_hold_steps > 0 ?
+                     align->cfg.dir_hold_steps : ALIGN_DIR_HOLD_CNTR))
     {
       /* Next step */
 
@@ -534,72 +538,72 @@ int foc_align_dir_run_b16(FAR struct foc_align_b16_s *align,
       foc_align_dir_hold_b16(align, DIR_CW_B16, true, true);
     }
 
-  else if (align->dir_step == 6)
+  else if (align->dir_step == 7)
     {
-      /* Step 6 - move motor in CW direction to position 4 */
+      /* Step 7 - move motor in CW direction to position 4 */
 
       foc_align_dir_move_b16(align, DIR_CW_B16, ALIGN_DIR_ANGLE_HOLD_4);
     }
 
-  else if (align->dir_step == 7)
+  else if (align->dir_step == 8)
     {
-      /* Step 7 - hold position 4 */
+      /* Step 8 - hold position 4 */
 
       foc_align_dir_hold_b16(align, DIR_CW_B16, true, true);
     }
 
-  else if (align->dir_step == 8)
+  else if (align->dir_step == 9)
     {
-      /* Step 8 - move motor in CCW direction to position 3 */
+      /* Step 9 - move motor in CCW direction to position 3 */
 
       foc_align_dir_move_b16(align, DIR_CCW_B16, ALIGN_DIR_ANGLE_HOLD_3);
     }
 
-  else if (align->dir_step == 9)
-    {
-      /* Step 9 - hold position 3 */
-
-      foc_align_dir_hold_b16(align, DIR_CCW_B16, true, true);
-    }
-
   else if (align->dir_step == 10)
     {
-      /* Step 10 - move motor in CCW direction to position 2 */
+      /* Step 10 - hold position 3 */
 
-      foc_align_dir_move_b16(align, DIR_CCW_B16, ALIGN_DIR_ANGLE_HOLD_2);
+      foc_align_dir_hold_b16(align, DIR_CCW_B16, true, true);
     }
 
   else if (align->dir_step == 11)
     {
-      /* Step 11 - hold position 2 */
+      /* Step 11 - move motor in CCW direction to position 2 */
 
-      foc_align_dir_hold_b16(align, DIR_CCW_B16, true, true);
+      foc_align_dir_move_b16(align, DIR_CCW_B16, ALIGN_DIR_ANGLE_HOLD_2);
     }
 
   else if (align->dir_step == 12)
     {
-      /* Step 12 - move motor in CCW direction to position 1 */
-
-      foc_align_dir_move_b16(align, DIR_CCW_B16, ALIGN_DIR_ANGLE_HOLD_1);
-    }
-
-  else if (align->dir_step == 13)
-    {
-      /* Step 13 - hold position 1 */
+      /* Step 12 - hold position 2 */
 
       foc_align_dir_hold_b16(align, DIR_CCW_B16, true, true);
     }
 
+  else if (align->dir_step == 13)
+    {
+      /* Step 13 - move motor in CCW direction to position 1 */
+
+      foc_align_dir_move_b16(align, DIR_CCW_B16, ALIGN_DIR_ANGLE_HOLD_1);
+    }
+
   else if (align->dir_step == 14)
     {
-      /* Step 14 - move motor in CCW direction to position 0 */
+      /* Step 14 - hold position 1 */
 
-      foc_align_dir_move_b16(align, DIR_CCW_B16, ALIGN_DIR_ANGLE_HOLD_0);
+      foc_align_dir_hold_b16(align, DIR_CCW_B16, true, true);
     }
 
   else if (align->dir_step == 15)
     {
-      /* Step 15 - hold position 0 */
+      /* Step 15 - move motor in CCW direction to position 0 */
+
+      foc_align_dir_move_b16(align, DIR_CCW_B16, ALIGN_DIR_ANGLE_HOLD_0);
+    }
+
+  else if (align->dir_step == 16)
+    {
+      /* Step 16 - hold position 0 */
 
       foc_align_dir_hold_b16(align, DIR_CCW_B16, true, true);
     }
