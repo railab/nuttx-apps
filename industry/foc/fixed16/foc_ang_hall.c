@@ -573,7 +573,7 @@ static int foc_angle_hl_run_b16(FAR foc_angle_b16_t *h,
   /* Get corrected electrical angle */
 
   hl->angle = b16mulb16(hl->sensor_dir,
-                        g_sector_angle[hl->sector]) + hl->angle_diff;
+                        g_sector_angle[hl->sector] + hl->angle_diff);
 
 #else
   /* Get electrical angle */
