@@ -211,6 +211,7 @@ int nxscope_udp_init(FAR struct nxscope_intf_s *intf,
         }
     }
 
+#ifdef CONFIG_NET_SOCKOPTS
   /* Allow rebinding the port after an ungraceful restart */
 
   flags = 1;
@@ -222,6 +223,7 @@ int nxscope_udp_init(FAR struct nxscope_intf_s *intf,
       ret = -errno;
       goto errout;
     }
+#endif
 
   memset(&addr, 0, sizeof(addr));
   addr.sin_family      = AF_INET;
