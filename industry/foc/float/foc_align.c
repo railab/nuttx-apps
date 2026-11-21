@@ -45,7 +45,7 @@
 
 /* Direction alignment */
 
-#define ALIGN_DIR_ANGLE_STEP   (0.001f)
+#define ALIGN_DIR_MOVE_STEPS   (1047)
 #define ALIGN_DIR_ANGLE_HOLD_0 (0.0f)
 #define ALIGN_DIR_ANGLE_HOLD_1 (M_PI/3)
 #define ALIGN_DIR_ANGLE_HOLD_2 (2*M_PI/3)
@@ -358,44 +358,46 @@ errout:
 static void foc_align_dir_move_f32(FAR struct foc_align_f32_s *align,
                                    float dir, float dest)
 {
-  bool next = false;
+  float left  = 0.0f;
+  int   steps = 0;
 
   DEBUGASSERT(align);
+  DEBUGASSERT(dir == DIR_CW || dir == DIR_CCW);
 
-  /* Update angle: a 60 degree move takes cfg.dir_move_steps cycles */
+  /* A 60 degree move takes cfg.dir_move_steps cycles */
 
-  align->dir_angle += dir * (align->cfg.dir_move_steps > 0 ?
-                             (ALIGN_DIR_ANGLE_HOLD_1 /
-                              align->cfg.dir_move_steps) :
-                             ALIGN_DIR_ANGLE_STEP);
+  steps = (align->cfg.dir_move_steps > 0 ?
+           align->cfg.dir_move_steps : ALIGN_DIR_MOVE_STEPS);
 
-  /* Check destination */
+  /* Increase counter */
 
-  if (dir == DIR_CW)
+  align->cntr += 1;
+
+  if (align->cntr < steps)
     {
-      if (align->dir_angle >= dest)
-        {
-          next = true;
-        }
-    }
+      /* The angle comes from the cycle counter and not from a per-cycle
+       * increment: an increment loses its fraction, so the move would
+       * take longer than configured, or never end once the increment
+       * rounds to nothing.
+       */
 
-  else if (dir == DIR_CCW)
-    {
-      if (align->dir_angle <= dest)
-        {
-          next = true;
-        }
+      left = (float)ALIGN_DIR_ANGLE_HOLD_1 *
+             (float)(steps - align->cntr) / (float)steps;
+      align->dir_angle = dest - dir * left;
     }
   else
     {
-      DEBUGASSERT(0);
-    }
+      /* Destination reached */
 
-  /* Next step */
+      align->dir_angle = dest;
 
-  if (next == true)
-    {
+      /* Next step */
+
       align->dir_step += 1;
+
+      /* Reset counter */
+
+      align->cntr = 0;
     }
 }
 
