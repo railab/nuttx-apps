@@ -518,8 +518,13 @@ static int foc_angle_hl_run_f32(FAR foc_angle_f32_t *h,
     {
       /* An edge: the velocity is one sector over the time spent in the
        * previous one, if the rotor kept its direction and did not skip a
-       * sector. A reversal, a skipped sector or the first edge after a
-       * stop give no estimate.
+       * sector. A reversal, a skipped sector or the first edge after the
+       * handler was zeroed give no estimate.
+       *
+       * A stop is not such a case: the time keeps accumulating and the
+       * last direction is kept, so the first edge after a stop, in the
+       * same direction, gives the average speed over the whole stop. That
+       * estimate is low, and it is discarded only if below cfg.vel_min.
        */
 
       if ((diff == 1 || diff == -1) && diff == hl->sector_diff_last &&
